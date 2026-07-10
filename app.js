@@ -128,12 +128,60 @@ function setupEventListeners() {
     });
 
     document.getElementById('btn-login-guru').addEventListener('click', () => {
-        state.currentUser = 'Guru';
-        state.currentRole = 'guru';
+        // Tampilkan input password, sembunyikan fields awal
+        document.getElementById('login-initial-fields').classList.add('hidden');
+        document.getElementById('password-guru-wrapper').classList.remove('hidden');
+        document.getElementById('input-password-guru').value = '';
+        document.getElementById('input-password-guru').focus();
+    });
+
+    document.getElementById('btn-back-login').addEventListener('click', () => {
+        // Kembali ke tampilan peran
+        document.getElementById('password-guru-wrapper').classList.add('hidden');
+        document.getElementById('login-initial-fields').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-submit-guru').addEventListener('click', () => {
+        const inputPass = document.getElementById('input-password-guru').value;
+        const savedPass = localStorage.getItem('teacherPassword') || 'guru123'; // Default password: guru123
+
+        if (inputPass === savedPass) {
+            state.currentUser = 'Guru';
+            state.currentRole = 'guru';
+            
+            // Kembalikan tampilan login agar bersih saat logout nanti
+            document.getElementById('password-guru-wrapper').classList.add('hidden');
+            document.getElementById('login-initial-fields').classList.remove('hidden');
+            
+            renderTeacherDashboard();
+            showScreen('screen-teacher-dashboard');
+            showToast('Masuk sebagai Administrator Guru');
+        } else {
+            showToast('Password pengajar salah!');
+        }
+    });
+
+    // Menangani Ganti Password Guru
+    document.getElementById('btn-change-password').addEventListener('click', () => {
+        const currentPass = localStorage.getItem('teacherPassword') || 'guru123';
+        const verifyPass = prompt('Masukkan password guru saat ini:');
         
-        renderTeacherDashboard();
-        showScreen('screen-teacher-dashboard');
-        showToast('Masuk sebagai Administrator Guru');
+        if (verifyPass === null) return; // Batal
+        
+        if (verifyPass !== currentPass) {
+            alert('Password saat ini salah! Pengubahan dibatalkan.');
+            return;
+        }
+
+        const newPass = prompt('Masukkan password baru Anda:');
+        if (!newPass) {
+            alert('Password baru tidak boleh kosong!');
+            return;
+        }
+
+        localStorage.setItem('teacherPassword', newPass);
+        alert('Password Guru berhasil diperbarui! Silakan gunakan password baru ini untuk login berikutnya.');
+        showToast('Password diperbarui');
     });
 
     // --- LOGOUT ---

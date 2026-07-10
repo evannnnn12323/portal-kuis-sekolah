@@ -32,24 +32,43 @@
                 </div>
 
                 <div class="login-form">
-                    <div class="input-group">
-                        <label for="input-nama-user">Nama Anda (Siswa)</label>
-                        <div class="input-wrapper">
-                            <i data-lucide="user"></i>
-                            <input type="text" id="input-nama-user" placeholder="Masukkan nama lengkap siswa...">
+                    <div id="login-initial-fields">
+                        <div class="input-group">
+                            <label for="input-nama-user">Nama Anda (Siswa)</label>
+                            <div class="input-wrapper">
+                                <i data-lucide="user"></i>
+                                <input type="text" id="input-nama-user" placeholder="Masukkan nama lengkap siswa...">
+                            </div>
+                        </div>
+
+                        <div class="role-selector">
+                            <p class="section-label">Masuk sebagai:</p>
+                            <div class="role-buttons">
+                                <button id="btn-login-siswa" class="btn btn-primary btn-role">
+                                    <i data-lucide="book-open"></i>
+                                    <span>Siswa</span>
+                                </button>
+                                <button id="btn-login-guru" class="btn btn-secondary btn-role">
+                                    <i data-lucide="shield-check"></i>
+                                    <span>Guru / Pengajar</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="role-selector">
-                        <p class="section-label">Masuk sebagai:</p>
-                        <div class="role-buttons">
-                            <button id="btn-login-siswa" class="btn btn-primary btn-role">
-                                <i data-lucide="book-open"></i>
-                                <span>Siswa</span>
+                    <!-- Password Guru Wrapper -->
+                    <div id="password-guru-wrapper" class="input-group hidden animate-fade-in">
+                        <label for="input-password-guru">Password Guru</label>
+                        <div class="input-wrapper" style="margin-bottom: 12px;">
+                            <i data-lucide="lock"></i>
+                            <input type="password" id="input-password-guru" placeholder="Masukkan password pengajar...">
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button id="btn-back-login" class="btn btn-secondary btn-sm" style="flex: 1;">
+                                <i data-lucide="arrow-left"></i> Kembali
                             </button>
-                            <button id="btn-login-guru" class="btn btn-secondary btn-role">
-                                <i data-lucide="shield-check"></i>
-                                <span>Guru / Pengajar</span>
+                            <button id="btn-submit-guru" class="btn btn-primary btn-sm" style="flex: 1.5;">
+                                <i data-lucide="shield-check"></i> Masuk
                             </button>
                         </div>
                     </div>
@@ -64,9 +83,14 @@
                     <span class="role-badge teacher">GURU</span>
                     <h2>Panel Pengajar</h2>
                 </div>
-                <button class="btn-logout btn-icon-only" title="Keluar">
-                    <i data-lucide="log-out"></i>
-                </button>
+                <div style="display: flex; gap: 8px;">
+                    <button id="btn-change-password" class="btn-icon-only" title="Ganti Password Guru">
+                        <i data-lucide="key-round"></i>
+                    </button>
+                    <button class="btn-logout btn-icon-only" title="Keluar">
+                        <i data-lucide="log-out"></i>
+                    </button>
+                </div>
             </header>
 
             <!-- Stats Bar -->
