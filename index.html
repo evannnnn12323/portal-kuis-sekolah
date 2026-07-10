@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Portal Sekolah & Kuis Interaktif</title>
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- App Container -->
+    <div class="app-container">
+
+        <!-- ================= LAYAR LOGIN / PILIH PERAN ================= -->
+        <section id="screen-login" class="screen active">
+            <div class="login-card glass">
+                <div class="brand">
+                    <div class="brand-icon">
+                        <i data-lucide="graduation-cap"></i>
+                    </div>
+                    <h1>PortalBelajar</h1>
+                    <p>Aplikasi materi & kuis interaktif sekolah</p>
+                </div>
+
+                <div class="login-form">
+                    <div class="input-group">
+                        <label for="input-nama-user">Nama Anda (Siswa)</label>
+                        <div class="input-wrapper">
+                            <i data-lucide="user"></i>
+                            <input type="text" id="input-nama-user" placeholder="Masukkan nama lengkap siswa...">
+                        </div>
+                    </div>
+
+                    <div class="role-selector">
+                        <p class="section-label">Masuk sebagai:</p>
+                        <div class="role-buttons">
+                            <button id="btn-login-siswa" class="btn btn-primary btn-role">
+                                <i data-lucide="book-open"></i>
+                                <span>Siswa</span>
+                            </button>
+                            <button id="btn-login-guru" class="btn btn-secondary btn-role">
+                                <i data-lucide="shield-check"></i>
+                                <span>Guru / Pengajar</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= LAYAR DASHBOARD GURU ================= -->
+        <section id="screen-teacher-dashboard" class="screen">
+            <header class="header glass">
+                <div class="header-left">
+                    <span class="role-badge teacher">GURU</span>
+                    <h2>Panel Pengajar</h2>
+                </div>
+                <button class="btn-logout btn-icon-only" title="Keluar">
+                    <i data-lucide="log-out"></i>
+                </button>
+            </header>
+
+            <!-- Stats Bar -->
+            <div class="stats-container">
+                <div class="stat-card glass">
+                    <div class="stat-icon purple"><i data-lucide="folder-kanban"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-val" id="stats-total-pertemuan">0</span>
+                        <span class="stat-lbl">Pertemuan</span>
+                    </div>
+                </div>
+                <div class="stat-card glass">
+                    <div class="stat-icon green"><i data-lucide="users"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-val" id="stats-total-siswa">0</span>
+                        <span class="stat-lbl">Siswa Dinilai</span>
+                    </div>
+                </div>
+                <div class="stat-card glass">
+                    <div class="stat-icon amber"><i data-lucide="award"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-val" id="stats-rata-nilai">0</span>
+                        <span class="stat-lbl">Rata-rata Kelas</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Menu -->
+            <div class="tab-menu glass">
+                <button class="tab-btn active" data-tab="tab-pertemuan">
+                    <i data-lucide="files"></i> Pertemuan
+                </button>
+                <button class="tab-btn" data-tab="tab-nilai">
+                    <i data-lucide="clipboard-list"></i> Rekap Nilai
+                </button>
+            </div>
+
+            <!-- Tab Contents -->
+            <div class="tab-content active" id="tab-pertemuan">
+                <div class="tab-header">
+                    <h3>Daftar Materi & Kuis</h3>
+                    <button id="btn-create-pertemuan" class="btn btn-primary btn-sm">
+                        <i data-lucide="plus"></i> Tambah Pertemuan
+                    </button>
+                </div>
+
+                <div id="list-pertemuan-guru" class="list-container">
+                    <!-- Dynamic List of Pertemuan -->
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-nilai">
+                <div class="tab-header">
+                    <h3>Rekap Nilai Siswa</h3>
+                    <button id="btn-import-nilai" class="btn btn-success btn-sm">
+                        <i data-lucide="import"></i> Impor Nilai (WA)
+                    </button>
+                </div>
+
+                <div class="table-wrapper glass">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Nama Siswa</th>
+                                <th>Pertemuan</th>
+                                <th>Tipe</th>
+                                <th>Skor</th>
+                                <th>Tanggal</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-nilai-body">
+                            <!-- Dynamic Row Nilai -->
+                        </tbody>
+                    </table>
+                    <div id="empty-nilai-state" class="empty-state hidden">
+                        <i data-lucide="inbox"></i>
+                        <p>Belum ada nilai siswa yang diimpor</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= MODAL TAMBAH/EDIT PERTEMUAN ================= -->
+        <div id="modal-pertemuan" class="modal hidden">
+            <div class="modal-content glass">
+                <div class="modal-header">
+                    <h3 id="modal-pertemuan-title">Buat Pertemuan Baru</h3>
+                    <button class="btn-close-modal"><i data-lucide="x"></i></button>
+                </div>
+                <div class="modal-body">
+                    <form id="form-pertemuan" onsubmit="return false;">
+                        <input type="hidden" id="form-pertemuan-id">
+                        
+                        <div class="input-group">
+                            <label for="form-judul">Judul Pertemuan</label>
+                            <input type="text" id="form-judul" placeholder="Contoh: Pertemuan 1 - Aljabar Dasar" required>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="form-deskripsi">Deskripsi Singkat</label>
+                            <textarea id="form-deskripsi" rows="2" placeholder="Tulis instruksi atau materi singkat pertemuan ini..."></textarea>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="form-pdf">Upload PDF Materi</label>
+                            <div class="file-upload-zone">
+                                <i data-lucide="file-text"></i>
+                                <span id="pdf-file-name">Pilih file PDF materi pelajaran</span>
+                                <input type="file" id="form-pdf" accept=".pdf">
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="form-durasi">Durasi Waktu Ulangan (Menit)</label>
+                            <input type="number" id="form-durasi" min="1" max="180" value="30">
+                        </div>
+
+                        <!-- Question Section -->
+                        <div class="questions-section">
+                            <div class="questions-header">
+                                <h4>Daftar Soal Kuis</h4>
+                                <button id="btn-add-soal" type="button" class="btn btn-secondary btn-xs">
+                                    <i data-lucide="plus-circle"></i> Tambah Soal
+                                </button>
+                            </div>
+                            
+                            <div id="builder-questions-list" class="builder-questions-list">
+                                <!-- Dynamic Builder Questions -->
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-outline btn-close-modal">Batal</button>
+                            <button type="submit" id="btn-save-pertemuan" class="btn btn-primary">Simpan Pertemuan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL FORM SOAL ================= -->
+        <div id="modal-soal" class="modal hidden">
+            <div class="modal-content glass modal-sub">
+                <div class="modal-header">
+                    <h3 id="modal-soal-title">Tambah / Edit Soal</h3>
+                    <button id="btn-close-soal"><i data-lucide="x"></i></button>
+                </div>
+                <div class="modal-body">
+                    <form id="form-soal" onsubmit="return false;">
+                        <input type="hidden" id="form-soal-index">
+                        
+                        <div class="input-group">
+                            <label for="soal-pertanyaan">Pertanyaan / Soal</label>
+                            <textarea id="soal-pertanyaan" rows="3" placeholder="Tuliskan pertanyaan kuis di sini..." required></textarea>
+                        </div>
+
+                        <div class="options-grid">
+                            <div class="input-group">
+                                <label for="soal-opt-a">Pilihan A</label>
+                                <input type="text" id="soal-opt-a" placeholder="Pilihan jawaban A" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="soal-opt-b">Pilihan B</label>
+                                <input type="text" id="soal-opt-b" placeholder="Pilihan jawaban B" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="soal-opt-c">Pilihan C</label>
+                                <input type="text" id="soal-opt-c" placeholder="Pilihan jawaban C" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="soal-opt-d">Pilihan D</label>
+                                <input type="text" id="soal-opt-d" placeholder="Pilihan jawaban D" required>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="soal-kunci">Kunci Jawaban</label>
+                            <select id="soal-kunci" required>
+                                <option value="" disabled selected>Pilih Kunci Jawaban</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                                <option value="D">D</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="soal-pembahasan">Pembahasan (Opsional - Tampil pada mode Latihan)</label>
+                            <textarea id="soal-pembahasan" rows="2" placeholder="Tulis penjelasan/pembahasan soal jika siswa salah menjawab..."></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" id="btn-cancel-soal" class="btn btn-outline">Batal</button>
+                            <button type="submit" id="btn-save-soal" class="btn btn-primary">Simpan Soal</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= MODAL IMPOR NILAI ================= -->
+        <div id="modal-import-nilai" class="modal hidden">
+            <div class="modal-content glass">
+                <div class="modal-header">
+                    <h3>Impor Laporan Nilai Siswa</h3>
+                    <button class="btn-close-modal"><i data-lucide="x"></i></button>
+                </div>
+                <div class="modal-body">
+                    <p class="modal-desc">Salin dan tempel **Kode Verifikasi Laporan** yang dikirimkan siswa ke WhatsApp di bawah ini:</p>
+                    <div class="input-group">
+                        <textarea id="form-import-kode" rows="5" placeholder="Tempel kode verifikasi di sini... contoh: SCO-BUD-xxxx-xxxxx"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline btn-close-modal">Batal</button>
+                        <button id="btn-process-import" class="btn btn-success">Impor Nilai</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= LAYAR DASHBOARD SISWA ================= -->
+        <section id="screen-student-dashboard" class="screen">
+            <header class="header glass">
+                <div class="header-left">
+                    <span class="role-badge student">SISWA</span>
+                    <h2 id="student-welcome-name">Nama Siswa</h2>
+                </div>
+                <button class="btn-logout btn-icon-only" title="Keluar">
+                    <i data-lucide="log-out"></i>
+                </button>
+            </header>
+
+            <div class="student-action-bar">
+                <div class="import-zone glass">
+                    <div class="import-info">
+                        <h4>Impor Materi & Kuis (.json)</h4>
+                        <p>Pilih file kuis yang dibagikan guru di WhatsApp untuk belajar</p>
+                    </div>
+                    <label for="student-import-file" class="btn btn-primary btn-sm btn-import-label">
+                        <i data-lucide="upload"></i> Pilih File
+                    </label>
+                    <input type="file" id="student-import-file" accept=".json" class="hidden">
+                </div>
+            </div>
+
+            <div class="student-sections">
+                <h3>Pertemuan & Tugas Anda</h3>
+                <div id="list-pertemuan-siswa" class="list-container">
+                    <!-- Dynamic list of pertemuan imported by student -->
+                </div>
+                <div id="empty-student-state" class="empty-state glass">
+                    <i data-lucide="file-question"></i>
+                    <h4>Belum ada materi pelajaran</h4>
+                    <p>Silakan minta file materi kuis (.json) ke Guru Anda dan impor menggunakan tombol di atas.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= LAYAR PENAMPIL MATERI PDF ================= -->
+        <section id="screen-materi-viewer" class="screen">
+            <header class="header glass">
+                <button id="btn-back-from-materi" class="btn-back">
+                    <i data-lucide="arrow-left"></i> Kembali
+                </button>
+                <h2 id="materi-viewer-title">Penampil Materi</h2>
+                <button id="btn-download-pdf" class="btn-icon-only" title="Unduh PDF">
+                    <i data-lucide="download"></i>
+                </button>
+            </header>
+            
+            <div class="pdf-viewer-container glass">
+                <iframe id="pdf-frame" src="" type="application/pdf"></iframe>
+                <div id="pdf-fallback" class="pdf-fallback-msg hidden">
+                    <i data-lucide="file-text"></i>
+                    <p>Browser Anda tidak mendukung pratinjau PDF langsung.</p>
+                    <a href="#" id="btn-fallback-download" class="btn btn-primary">
+                        <i data-lucide="download"></i> Unduh File PDF
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= LAYAR INTERAKSI KUIS ================= -->
+        <section id="screen-quiz-runner" class="screen">
+            <header class="quiz-header glass">
+                <div class="quiz-info">
+                    <span id="quiz-badge-type" class="badge">Latihan</span>
+                    <h3 id="quiz-title-display">Pertemuan 1 - Aljabar</h3>
+                </div>
+                
+                <!-- Timer Panel -->
+                <div id="quiz-timer-container" class="timer-container glass hidden">
+                    <i data-lucide="clock"></i>
+                    <span id="quiz-timer">30:00</span>
+                </div>
+
+                <button id="btn-exit-quiz" class="btn-close-quiz"><i data-lucide="log-out"></i></button>
+            </header>
+
+            <!-- Progress Bar -->
+            <div class="quiz-progress-bar-wrapper">
+                <div id="quiz-progress-bar" class="quiz-progress-bar" style="width: 0%"></div>
+            </div>
+
+            <!-- Quiz Main Body -->
+            <div class="quiz-body-container">
+                <div class="quiz-meta-info">
+                    <span class="question-number-lbl" id="quiz-question-number">Soal 1 dari 10</span>
+                </div>
+
+                <!-- Question Card -->
+                <div class="question-card glass">
+                    <p id="quiz-question-text">Loading pertanyaan...</p>
+                </div>
+
+                <!-- Options List -->
+                <div class="options-container">
+                    <button class="option-btn glass" data-option="A">
+                        <span class="opt-letter">A</span>
+                        <span class="opt-text" id="opt-text-a">Pilihan A</span>
+                        <i data-lucide="check-circle-2" class="icon-result correct hidden"></i>
+                        <i data-lucide="x-circle" class="icon-result incorrect hidden"></i>
+                    </button>
+                    <button class="option-btn glass" data-option="B">
+                        <span class="opt-letter">B</span>
+                        <span class="opt-text" id="opt-text-b">Pilihan B</span>
+                        <i data-lucide="check-circle-2" class="icon-result correct hidden"></i>
+                        <i data-lucide="x-circle" class="icon-result incorrect hidden"></i>
+                    </button>
+                    <button class="option-btn glass" data-option="C">
+                        <span class="opt-letter">C</span>
+                        <span class="opt-text" id="opt-text-c">Pilihan C</span>
+                        <i data-lucide="check-circle-2" class="icon-result correct hidden"></i>
+                        <i data-lucide="x-circle" class="icon-result incorrect hidden"></i>
+                    </button>
+                    <button class="option-btn glass" data-option="D">
+                        <span class="opt-letter">D</span>
+                        <span class="opt-text" id="opt-text-d">Pilihan D</span>
+                        <i data-lucide="check-circle-2" class="icon-result correct hidden"></i>
+                        <i data-lucide="x-circle" class="icon-result incorrect hidden"></i>
+                    </button>
+                </div>
+
+                <!-- Explanation Panel (For Latihan) -->
+                <div id="quiz-explanation-panel" class="explanation-card glass hidden animate-fade-in">
+                    <div class="exp-header">
+                        <i data-lucide="lightbulb" class="icon-bulb"></i>
+                        <h5>Pembahasan Soal</h5>
+                    </div>
+                    <p id="quiz-explanation-text">Ini adalah penjelasan pembahasan kuis.</p>
+                </div>
+            </div>
+
+            <!-- Quiz Footer Controls -->
+            <footer class="quiz-footer glass">
+                <button id="btn-quiz-prev" class="btn btn-outline">
+                    <i data-lucide="chevron-left"></i> Kembali
+                </button>
+                <button id="btn-quiz-next" class="btn btn-primary">
+                    Lanjut <i data-lucide="chevron-right"></i>
+                </button>
+            </footer>
+        </section>
+
+        <!-- ================= LAYAR HASIL SKOR KUIS ================= -->
+        <section id="screen-quiz-result" class="screen">
+            <div class="result-container glass">
+                <div class="result-header">
+                    <i data-lucide="trophy" class="trophy-icon"></i>
+                    <h2>Hasil Ujian Anda</h2>
+                    <p id="result-pertemuan-title">Pertemuan 1 - Aljabar</p>
+                </div>
+
+                <!-- Score Circular Graphic -->
+                <div class="score-circle-wrapper">
+                    <svg class="score-svg" viewBox="0 0 100 100">
+                        <circle class="score-bg-circle" cx="50" cy="50" r="40"></circle>
+                        <circle id="score-fill-circle" class="score-fill-circle" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                    </svg>
+                    <div class="score-text-inner">
+                        <span id="result-score-val">0</span>
+                        <span class="score-max">/100</span>
+                    </div>
+                </div>
+
+                <!-- Summary Grid -->
+                <div class="result-stats-grid">
+                    <div class="stat-box glass">
+                        <span class="stat-num correct" id="result-correct-count">0</span>
+                        <span class="stat-lbl">Benar</span>
+                    </div>
+                    <div class="stat-box glass">
+                        <span class="stat-num incorrect" id="result-incorrect-count">0</span>
+                        <span class="stat-lbl">Salah</span>
+                    </div>
+                    <div class="stat-box glass">
+                        <span class="stat-num" id="result-time-spent">00:00</span>
+                        <span class="stat-lbl">Waktu</span>
+                    </div>
+                </div>
+
+                <!-- Action Commands -->
+                <div class="result-actions">
+                    <!-- WhatsApp Share -->
+                    <button id="btn-share-whatsapp" class="btn btn-success btn-block">
+                        <i data-lucide="share-2"></i> Kirim Nilai ke Guru (WA)
+                    </button>
+                    
+                    <div class="whatsapp-code-box glass">
+                        <p class="code-lbl">Kode Laporan Anda (Salin jika WA gagal):</p>
+                        <div class="code-wrapper">
+                            <span id="result-report-code">SCO-BUD-XXXX-XXXX</span>
+                            <button id="btn-copy-code" class="btn-copy-icon" title="Salin Kode"><i data-lucide="copy"></i></button>
+                        </div>
+                    </div>
+
+                    <button id="btn-result-finish" class="btn btn-primary btn-block">
+                        <i data-lucide="home"></i> Selesai & Kembali
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="db.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
